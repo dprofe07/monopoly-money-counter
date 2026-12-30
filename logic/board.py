@@ -228,8 +228,12 @@ class Board:
         path = filename
         if os.path.exists(path) and not force:
             return False
-        with open(path, 'w') as f:
-            json.dump(self.jsonify(), f)
+        try:
+            with open(path, 'w') as f:
+                json.dump(self.jsonify(), f)
+        except OSError:
+            print("Некорректное имя файла")
+            return False
         return True
 
     @classmethod

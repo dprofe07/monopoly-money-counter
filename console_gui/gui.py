@@ -1,5 +1,6 @@
 import os
 import pprint
+from datetime import datetime
 
 from click import getchar
 
@@ -26,10 +27,13 @@ class ConsoleGui:
 
     def mainloop(self):
         while True:
-            self.clear()
-            self.handle_events()
-            self.draw()
-            self.ask_user()
+            try:
+                self.clear()
+                self.handle_events()
+                self.draw()
+                self.ask_user()
+            except BaseException:
+                self.recover()
 
     def clear(self):
         os.system('cls' if os.name == 'nt' else 'clear')
@@ -169,6 +173,9 @@ pa[w]n property
             # noinspection PyTypeChecker
             fn(self)
 
+    def raise_exp(self):
+        raise ValueError("Oh nooooo")
+
     _ACTIONS = {
         'b': buy,
         'm': move,
@@ -181,6 +188,7 @@ pa[w]n property
         'u': unpawn_property,
         'g': grade_property,
         '/': run_command,
+        'r': raise_exp,
     }
 
     @GuiFunctions.request_number("new_pos", f"Tp to [1 - {Board.TILE_COUNT}]: ", lambda np: 1 <= np <= Board.TILE_COUNT)
@@ -200,7 +208,7 @@ pa[w]n property
         exit(0)
 
     def cmd_save_game(self):
-        filename = input("Имя файла: ") + ".mnpctr"
+        filename = input("Имя файла: ") or self.default_filename() + ".mnpctr"
         saved = self.board.save(filename)
         if not saved:
             force = GuiFunctions.ask_yes_no('Файл существует. Перезаписать?')
@@ -296,6 +304,22 @@ pa[w]n property
                 case EventType.Ok:
                     self.add_next_screen_message(f'Ок. (что бы это не значило)')
 
+    def recover(self):
+        print('Во время работы произошла ошибка')
+        do = GuiFunctions.select_one_index(['Сохранить и выйти', 'Не сохранять и выйти', 'Сохранить и продолжить [не рекомендуется]'], 'Сохранить игру чтобы иметь возможность продолжить?')
+        match do:
+            case 0:
+                self.cmd_save_game()
+                raise
+            case 1:
+                raise
+            case 2:
+                self.cmd_save_game()
+            # here returns into mainloop
+
+    def default_filename(self) -> str:
+        n = datetime.now()
+        return f'{";".join(it.name for it in self.board._players)} -- {n.__format__('%Y-%m-%d %H-%M-%S')}'
 
 
 
