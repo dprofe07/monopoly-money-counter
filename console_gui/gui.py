@@ -33,7 +33,6 @@ class ConsoleGui:
 
     def clear(self):
         os.system('cls' if os.name == 'nt' else 'clear')
-        # pass
 
     def draw(self):
         for msg in self._next_screen_msg:

@@ -16,7 +16,7 @@ class Board:
     def tax(quantity):
         def wrapper(_, player: Player, evt_mgr: EventManager):
             player.money -= quantity
-            evt_mgr.add_event(EventType.Payed, {'quantity': quantity})
+            evt_mgr.add_event(EventType.Payed, {'sender': player, 'quantity': quantity})
         return wrapper
 
     _TILES = [
