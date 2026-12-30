@@ -142,7 +142,9 @@ class Board:
 
             tile.maybe_grade_on_buy(self, player, self.event_manager_current_player)
             self.event_manager(player).add_event(EventType.Bought, {'prop_name': tile.property.name})
+            return True
         self.event_manager(player).add_event(EventType.ErrorCantBuy, {'info': "нельзя купить"})
+        return False
 
     def can_buy(self, player: Player, tile: Tile) -> bool:
         return tile.can_be_bought() and tile.name not in self._owners and player.can_buy(tile.property)

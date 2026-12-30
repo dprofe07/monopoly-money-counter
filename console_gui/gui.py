@@ -107,8 +107,8 @@ pa[w]n property
     def buy(self):
         if self.board.can_buy(self.board.current_player, self.board.playing_current_tile):
             self.add_next_screen_message("Куплено!")
-            evt = self.board.buy(self.board.current_player)
-            if not evt.has_type(EventType.Bought):
+            ok = self.board.buy(self.board.current_player)
+            if not ok:
                 self.add_next_screen_message('Что-то не так.. (1)')
         else:
             self.add_next_screen_message("Не купить")
@@ -266,8 +266,8 @@ pa[w]n property
             data = evt.additional_info
             match evt.type:
                 case EventType.Payed:
-                    sender_name = GuiFunctions.display_player_name(self.board.current_player, evt.additional_info['sender'])
-                    rec_name = GuiFunctions.display_player_name(self.board.current_player, evt.additional_info['receiver'])
+                    sender_name = GuiFunctions.display_player_name(self.board.current_player, evt.additional_info.get('sender'))
+                    rec_name = GuiFunctions.display_player_name(self.board.current_player, evt.additional_info.get('receiver'))
                     self.add_next_screen_message(f"Оплата: {evt.additional_info['quantity']} [{sender_name} -> {rec_name}]")
                 case EventType.StartTileBonus:
                     self.add_next_screen_message(f"Вы получили бонус за круг {data['quantity']}")
